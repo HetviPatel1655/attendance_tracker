@@ -1,0 +1,41 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Worker {
+  id         String       @id @default(cuid())
+  name       String
+  active     Boolean      @default(true)
+  createdAt  DateTime     @default(now())
+  attendance Attendance[]
+  payroll    Payroll[]
+}
+
+model Attendance {
+  id       String   @id @default(cuid())
+  worker   Worker   @relation(fields: [workerId], references: [id], onDelete: Cascade)
+  workerId String
+  date     DateTime @db.Date
+  status   String   @default("present")
+
+  @@unique([workerId, date])
+  @@index([date])
+}
+
+model Payroll {
+  id         String @id @default(cuid())
+  worker     Worker @relation(fields: [workerId], references: [id], onDelete: Cascade)
+  workerId   String
+  month      Int
+  year       Int
+  ratePerDay Float
+  totalDays  Float
+  totalPay   Float
+
+  @@unique([workerId, month, year])
+}
