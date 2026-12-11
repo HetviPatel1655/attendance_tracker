@@ -2,8 +2,6 @@ import { prisma } from "@/lib/db";
 import Nav from "@/components/nav";
 import Link from "next/link";
 
-export const dynamic = "force-dynamic";
-
 export default async function Dashboard() {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
