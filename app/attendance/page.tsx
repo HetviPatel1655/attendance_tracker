@@ -16,12 +16,16 @@ interface AttendanceRecord {
 export default function AttendancePage() {
   const [workers, setWorkers] = useState<Worker[]>([]);
   const [attendance, setAttendance] = useState<Record<string, string>>({});
-  const [date, setDate] = useState(() => new Date().toISOString().split("T")[0]);
+  const [date, setDate] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
+    if (!date) {
+      setDate(new Date().toISOString().split("T")[0]);
+      return;
+    }
     fetchData();
   }, [date]);
 

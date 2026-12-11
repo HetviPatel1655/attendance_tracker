@@ -15,15 +15,17 @@ interface PayrollEntry {
 
 export default function PayrollPage() {
   const [entries, setEntries] = useState<PayrollEntry[]>([]);
-  const [month, setMonth] = useState(() => {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-  });
+  const [month, setMonth] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
+    if (!month) {
+      const d = new Date();
+      setMonth(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
+      return;
+    }
     fetchPayroll();
   }, [month]);
 
