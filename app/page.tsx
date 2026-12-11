@@ -1,45 +1,56 @@
-import { prisma } from "@/lib/db";
+"use client";
+
+import { useState, useEffect } from "react";
 import Nav from "@/components/nav";
 import Link from "next/link";
 
-export default async function Dashboard() {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+interface Stats {
+  totalWorkers: number;
+  todayPresent: number;
+  todayHalfDay: number;
+}
 
-  const totalWorkers = await prisma.worker.count({ where: { active: true } });
-  const todayAttendance = await prisma.attendance.count({
-    where: { date: today, status: "present" },
-  });
-  const todayHalfDay = await prisma.attendance.count({
-    where: { date: today, status: "half-day" },
-  });
+export default function Dashboard() {
+  const [stats, setStats] = useState<Stats | null>(null);
+  const [dateStr, setDateStr] = useState("");
 
-  const formatted = today.toLocaleDateString("en-IN", {
-    weekday: "long",
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
+  useEffect(() => {
+    setDateStr(
+      new Date().toLocaleDateString("en-IN", {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      })
+    );
+    fetch("/api/dashboard")
+      .then((r) => r.json())
+      .then(setStats);
+  }, []);
+
+  const absent = stats
+    ? Math.max(0, stats.totalWorkers - stats.todayPresent - stats.todayHalfDay)
+    : 0;
 
   return (
     <div className="min-h-screen pb-20">
       <Nav />
       <main className="px-4 py-6 max-w-lg mx-auto space-y-6">
         <div>
-          <p className="text-sm text-gray-500 dark:text-gray-400">{formatted}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{dateStr}</p>
           <h2 className="text-2xl font-bold mt-1">Dashboard</h2>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
-          <StatCard label="Total Workers" value={totalWorkers} color="blue" />
-          <StatCard label="Present Today" value={todayAttendance} color="green" />
-          <StatCard label="Half Day" value={todayHalfDay} color="yellow" />
-          <StatCard
-            label="Absent Today"
-            value={Math.max(0, totalWorkers - todayAttendance - todayHalfDay)}
-            color="red"
-          />
-        </div>
+        {stats ? (
+          <div className="grid grid-cols-2 gap-4">
+            <StatCard label="Total Workers" value={stats.totalWorkers} color="blue" />
+            <StatCard label="Present Today" value={stats.todayPresent} color="green" />
+            <StatCard label="Half Day" value={stats.todayHalfDay} color="yellow" />
+            <StatCard label="Absent Today" value={absent} color="red" />
+          </div>
+        ) : (
+          <p className="text-gray-500 text-center py-8">Loading...</p>
+        )}
 
         <div className="space-y-3">
           <h3 className="font-semibold text-gray-700 dark:text-gray-300">Quick Actions</h3>
