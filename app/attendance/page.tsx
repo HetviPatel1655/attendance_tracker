@@ -6,6 +6,7 @@ import Nav from "@/components/nav";
 interface Worker {
   id: string;
   name: string;
+  phone: string;
 }
 
 interface AttendanceRecord {
@@ -130,7 +131,12 @@ export default function AttendancePage() {
                   key={w.id}
                   className="flex items-center justify-between p-3 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700"
                 >
-                  <span className="font-medium text-sm">{w.name}</span>
+                  <div>
+                    <span className="font-medium text-sm">{w.name}</span>
+                    {w.phone && (
+                      <p className="text-xs text-gray-400">{w.phone}</p>
+                    )}
+                  </div>
                   <div className="flex gap-1.5">
                     {(["present", "half-day", "absent"] as const).map((s) => (
                       <button

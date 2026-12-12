@@ -6,6 +6,7 @@ import Nav from "@/components/nav";
 interface Worker {
   id: string;
   name: string;
+  phone: string;
   active: boolean;
   createdAt: string;
 }
@@ -13,8 +14,10 @@ interface Worker {
 export default function WorkersPage() {
   const [workers, setWorkers] = useState<Worker[]>([]);
   const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(true);
   const [adding, setAdding] = useState(false);
+  const [showModal, setShowModal] = useState(false);
 
   useEffect(() => {
     fetchWorkers();
@@ -34,10 +37,12 @@ export default function WorkersPage() {
     await fetch("/api/workers", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: name.trim() }),
+      body: JSON.stringify({ name: name.trim(), phone: phone.trim() }),
     });
     setName("");
+    setPhone("");
     setAdding(false);
+    setShowModal(false);
     fetchWorkers();
   }
 
@@ -60,24 +65,67 @@ export default function WorkersPage() {
     <div className="min-h-screen pb-20">
       <Nav />
       <main className="px-4 py-6 max-w-lg mx-auto space-y-6">
-        <h2 className="text-2xl font-bold">Workers</h2>
-
-        <form onSubmit={addWorker} className="flex gap-2">
-          <input
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Worker name"
-            className="flex-1 px-4 py-3 border border-gray-200 dark:border-gray-700 rounded-xl bg-white dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
+        <div className="flex items-center justify-between">
+          <h2 className="text-2xl font-bold">Workers</h2>
           <button
-            type="submit"
-            disabled={adding || !name.trim()}
-            className="px-6 py-3 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-medium rounded-xl transition-colors"
+            onClick={() => setShowModal(true)}
+            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-xl transition-colors"
           >
-            {adding ? "..." : "Add"}
+            + Add Worker
           </button>
-        </form>
+        </div>
+
+        {showModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
+            <div className="w-full max-w-sm bg-white dark:bg-gray-900 rounded-2xl shadow-xl p-6 space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-lg font-bold">Add Worker</h3>
+                <button
+                  onClick={() => { setShowModal(false); setName(""); setPhone(""); }}
+                  className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-xl"
+                >
+                  &times;
+                </button>
+              </div>
+
+              <form onSubmit={addWorker} className="space-y-3">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    Name
+                  </label>
+                  <input
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Worker name"
+                    autoFocus
+                    className="w-full px-4 py-3 border border-gray-200 dark:border-gray-700 rounded-xl bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    Phone Number
+                  </label>
+                  <input
+                    type="tel"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="e.g. 9876543210"
+                    className="w-full px-4 py-3 border border-gray-200 dark:border-gray-700 rounded-xl bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={adding || !name.trim()}
+                  className="w-full py-3 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-medium rounded-xl transition-colors"
+                >
+                  {adding ? "Adding..." : "Add Worker"}
+                </button>
+              </form>
+            </div>
+          </div>
+        )}
 
         {loading ? (
           <p className="text-gray-500 text-center py-8">Loading...</p>
@@ -94,6 +142,9 @@ export default function WorkersPage() {
               >
                 <div>
                   <p className="font-medium">{w.name}</p>
+                  {w.phone && (
+                    <p className="text-xs text-gray-500 dark:text-gray-400">{w.phone}</p>
+                  )}
                   <p className="text-xs text-gray-400">
                     {w.active ? "Active" : "Inactive"}
                   </p>

@@ -22,12 +22,12 @@ export async function POST(request: Request) {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const { name } = await request.json();
+  const { name, phone } = await request.json();
   if (!name?.trim()) {
     return NextResponse.json({ error: "Name required" }, { status: 400 });
   }
   const worker = await prisma.worker.create({
-    data: { name: name.trim(), orgId: session.orgId },
+    data: { name: name.trim(), phone: phone?.trim() || "", orgId: session.orgId },
   });
   return NextResponse.json(worker);
 }
