@@ -148,7 +148,7 @@ export default function HomePage() {
             <span className="font-semibold text-gray-900 dark:text-white">AttendTrack</span>
           </div>
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            &copy; {new Date().getFullYear()} AttendTrack. All rights reserved.
+            &copy; 2025 AttendTrack. All rights reserved.
           </p>
         </div>
       </footer>
