@@ -4,6 +4,8 @@ import { useState, useEffect } from "react";
 import Nav from "@/components/nav";
 import Link from "next/link";
 
+type Role = "admin" | "manager";
+
 interface Stats {
   totalWorkers: number;
   todayPresent: number;
@@ -13,6 +15,7 @@ interface Stats {
 export default function Dashboard() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [dateStr, setDateStr] = useState("");
+  const [role, setRole] = useState<Role | null>(null);
 
   useEffect(() => {
     setDateStr(
@@ -26,6 +29,10 @@ export default function Dashboard() {
     fetch("/api/dashboard")
       .then((r) => r.json())
       .then(setStats);
+    fetch("/api/auth/me")
+      .then((r) => r.json())
+      .then((data) => setRole(data.role))
+      .catch(() => {});
   }, []);
 
   const absent = stats
@@ -60,19 +67,21 @@ export default function Dashboard() {
           >
             Mark Today&apos;s Attendance
           </Link>
-          <div className="grid grid-cols-2 gap-3">
+          <div className={`grid ${role === "admin" ? "grid-cols-2" : ""} gap-3`}>
             <Link
               href="/workers"
               className="block py-3 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-center font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
             >
               Manage Workers
             </Link>
-            <Link
-              href="/payroll"
-              className="block py-3 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-center font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
-            >
-              View Payroll
-            </Link>
+            {role === "admin" && (
+              <Link
+                href="/payroll"
+                className="block py-3 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-center font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+              >
+                View Payroll
+              </Link>
+            )}
           </div>
         </div>
       </main>

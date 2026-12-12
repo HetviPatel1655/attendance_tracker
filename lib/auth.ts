@@ -1,19 +1,32 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { SignJWT, jwtVerify } from "jose";
+
+export type Role = "admin" | "manager";
+
+export interface Session {
+  userId: string;
+  email: string;
+  name: string;
+  role: Role;
+  orgId: string;
+}
 
 const SESSION_COOKIE = "attendance_session";
 const SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7 days
 
-function getPin(): string {
-  return process.env.ADMIN_PIN || "1234";
+function getJwtSecret() {
+  const secret = process.env.JWT_SECRET || "default-dev-secret-change-in-production";
+  return new TextEncoder().encode(secret);
 }
 
-export async function verifyPin(pin: string): Promise<boolean> {
-  return pin === getPin();
-}
+export async function createSession(payload: Session): Promise<void> {
+  const token = await new SignJWT({ ...payload })
+    .setProtectedHeader({ alg: "HS256" })
+    .setIssuedAt()
+    .setExpirationTime(`${SESSION_MAX_AGE}s`)
+    .sign(getJwtSecret());
 
-export async function createSession(): Promise<void> {
-  const token = Buffer.from(`authenticated:${Date.now()}`).toString("base64");
   const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE, token, {
     httpOnly: true,
@@ -24,18 +37,44 @@ export async function createSession(): Promise<void> {
   });
 }
 
-export async function isAuthenticated(): Promise<boolean> {
+export async function getSession(): Promise<Session | null> {
   const cookieStore = await cookies();
-  const session = cookieStore.get(SESSION_COOKIE);
-  return !!session?.value;
+  const cookie = cookieStore.get(SESSION_COOKIE);
+  if (!cookie?.value) return null;
+  try {
+    const { payload } = await jwtVerify(cookie.value, getJwtSecret());
+    return payload as unknown as Session;
+  } catch {
+    return null;
+  }
 }
 
-export async function requireAuth(): Promise<void> {
-  const authed = await isAuthenticated();
-  if (!authed) redirect("/login");
+export async function requireAuth(): Promise<Session> {
+  const session = await getSession();
+  if (!session) redirect("/login");
+  return session;
+}
+
+export async function requireAdmin(): Promise<Session> {
+  const session = await getSession();
+  if (!session) redirect("/login");
+  if (session.role !== "admin") redirect("/");
+  return session;
 }
 
 export async function logout(): Promise<void> {
   const cookieStore = await cookies();
   cookieStore.delete(SESSION_COOKIE);
+}
+
+export function verifyJwtForMiddleware(token: string): Session | null {
+  try {
+    const parts = token.split(".");
+    if (parts.length !== 3) return null;
+    const payload = JSON.parse(Buffer.from(parts[1], "base64url").toString());
+    if (payload.exp && payload.exp < Date.now() / 1000) return null;
+    return payload as Session;
+  } catch {
+    return null;
+  }
 }

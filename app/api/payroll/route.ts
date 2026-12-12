@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { getSession } from "@/lib/auth";
 
 export async function GET(request: NextRequest) {
+  const session = await getSession();
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
   const monthStr = request.nextUrl.searchParams.get("month");
   const yearStr = request.nextUrl.searchParams.get("year");
 
@@ -15,18 +19,21 @@ export async function GET(request: NextRequest) {
   const endDate = new Date(Date.UTC(year, month, 0));
 
   const workers = await prisma.worker.findMany({
-    where: { active: true },
+    where: { active: true, orgId: session.orgId },
     orderBy: { name: "asc" },
   });
+
+  const workerIds = workers.map((w) => w.id);
 
   const attendance = await prisma.attendance.findMany({
     where: {
       date: { gte: startDate, lte: endDate },
+      workerId: { in: workerIds },
     },
   });
 
   const existingPayroll = await prisma.payroll.findMany({
-    where: { month, year },
+    where: { month, year, workerId: { in: workerIds } },
   });
 
   const rateMap: Record<string, number> = {};
@@ -56,9 +63,21 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: Request) {
+  const session = await getSession();
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
   const { month, year, entries } = await request.json();
 
+  const orgWorkerIds = (
+    await prisma.worker.findMany({
+      where: { orgId: session.orgId },
+      select: { id: true },
+    })
+  ).map((w) => w.id);
+
   for (const entry of entries) {
+    if (!orgWorkerIds.includes(entry.workerId)) continue;
+
     await prisma.payroll.upsert({
       where: {
         workerId_month_year: {

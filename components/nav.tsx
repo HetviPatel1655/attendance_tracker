@@ -2,17 +2,31 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
-const links = [
-  { href: "/", label: "Home", icon: "🏠" },
-  { href: "/workers", label: "Workers", icon: "👷" },
-  { href: "/attendance", label: "Attendance", icon: "📋" },
-  { href: "/payroll", label: "Payroll", icon: "💰" },
+type Role = "admin" | "manager";
+
+const allLinks = [
+  { href: "/", label: "Home", icon: "🏠", roles: ["admin", "manager"] as Role[] },
+  { href: "/workers", label: "Workers", icon: "👷", roles: ["admin", "manager"] as Role[] },
+  { href: "/attendance", label: "Attendance", icon: "📋", roles: ["admin", "manager"] as Role[] },
+  { href: "/payroll", label: "Payroll", icon: "💰", roles: ["admin"] as Role[] },
+  { href: "/users", label: "Users", icon: "👥", roles: ["admin"] as Role[] },
 ];
 
 export default function Nav() {
   const pathname = usePathname();
   const router = useRouter();
+  const [role, setRole] = useState<Role | null>(null);
+
+  useEffect(() => {
+    fetch("/api/auth/me")
+      .then((r) => r.json())
+      .then((data) => setRole(data.role))
+      .catch(() => {});
+  }, []);
+
+  const links = allLinks.filter((l) => !role || l.roles.includes(role));
 
   async function handleLogout() {
     await fetch("/api/auth", { method: "DELETE" });
@@ -23,7 +37,18 @@ export default function Nav() {
   return (
     <>
       <header className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 px-4 py-3 flex items-center justify-between">
-        <h1 className="font-bold text-lg text-blue-600">Attendance Tracker</h1>
+        <div className="flex items-center gap-2">
+          <h1 className="font-bold text-lg text-blue-600">Attendance Tracker</h1>
+          {role && (
+            <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
+              role === "admin"
+                ? "bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300"
+                : "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300"
+            }`}>
+              {role}
+            </span>
+          )}
+        </div>
         <button
           onClick={handleLogout}
           className="text-sm text-gray-500 hover:text-red-500 transition-colors"
