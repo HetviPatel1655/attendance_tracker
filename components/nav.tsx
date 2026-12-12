@@ -12,17 +12,24 @@ const allLinks = [
   { href: "/attendance", label: "Attendance", icon: "📋", roles: ["admin", "manager"] as Role[] },
   { href: "/payroll", label: "Payroll", icon: "💰", roles: ["admin"] as Role[] },
   { href: "/users", label: "Users", icon: "👥", roles: ["admin"] as Role[] },
+  { href: "/settings", label: "Settings", icon: "⚙️", roles: ["admin"] as Role[] },
 ];
 
 export default function Nav() {
   const pathname = usePathname();
   const router = useRouter();
   const [role, setRole] = useState<Role | null>(null);
+  const [orgName, setOrgName] = useState("");
+  const [orgLogo, setOrgLogo] = useState("");
 
   useEffect(() => {
     fetch("/api/auth/me")
       .then((r) => r.json())
-      .then((data) => setRole(data.role))
+      .then((data) => {
+        setRole(data.role);
+        setOrgName(data.orgName || "");
+        setOrgLogo(data.orgLogo || "");
+      })
       .catch(() => {});
   }, []);
 
@@ -37,8 +44,17 @@ export default function Nav() {
   return (
     <>
       <header className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 px-4 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <h1 className="font-bold text-lg text-blue-600">Attendance Tracker</h1>
+        <div className="flex items-center gap-2.5">
+          {orgLogo ? (
+            <img src={orgLogo} alt={orgName} className="w-8 h-8 rounded-lg object-contain" />
+          ) : (
+            <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900 flex items-center justify-center text-blue-600 font-bold text-sm">
+              {orgName ? orgName.charAt(0).toUpperCase() : "A"}
+            </div>
+          )}
+          <h1 className="font-bold text-lg text-gray-900 dark:text-white">
+            {orgName || "Attendance Tracker"}
+          </h1>
           {role && (
             <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
               role === "admin"

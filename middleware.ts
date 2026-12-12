@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyJwtForMiddleware } from "@/lib/auth";
 
 const PUBLIC_PATHS = ["/login", "/setup"];
-const ADMIN_ONLY_PAGES = ["/payroll", "/users"];
-const ADMIN_ONLY_API = ["/api/payroll", "/api/users"];
+const ADMIN_ONLY_PAGES = ["/payroll", "/users", "/settings"];
+const ADMIN_ONLY_API = ["/api/payroll", "/api/users", "/api/settings"];
 
 export function middleware(request: NextRequest) {
   const token = request.cookies.get("attendance_session");

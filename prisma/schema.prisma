@@ -10,6 +10,10 @@ datasource db {
 model Organization {
   id        String   @id @default(cuid())
   name      String
+  logo      String   @default("")
+  address   String   @default("")
+  phone     String   @default("")
+  email     String   @default("")
   createdAt DateTime @default(now())
   users     User[]
   workers   Worker[]

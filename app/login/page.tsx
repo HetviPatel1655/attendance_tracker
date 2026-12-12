@@ -9,6 +9,8 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(true);
+  const [orgName, setOrgName] = useState("");
+  const [orgLogo, setOrgLogo] = useState("");
   const router = useRouter();
 
   useEffect(() => {
@@ -18,6 +20,8 @@ export default function LoginPage() {
         if (data.setupRequired) {
           router.replace("/setup");
         } else {
+          setOrgName(data.orgName || "");
+          setOrgLogo(data.orgLogo || "");
           setChecking(false);
         }
       })
@@ -58,8 +62,19 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-950 px-4">
       <div className="w-full max-w-sm">
         <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-lg p-8">
+          {orgLogo ? (
+            <div className="flex justify-center mb-4">
+              <img src={orgLogo} alt={orgName} className="w-16 h-16 rounded-xl object-contain" />
+            </div>
+          ) : (
+            <div className="flex justify-center mb-4">
+              <div className="w-16 h-16 rounded-xl bg-blue-100 dark:bg-blue-900 flex items-center justify-center text-blue-600 font-bold text-2xl">
+                {orgName ? orgName.charAt(0).toUpperCase() : "A"}
+              </div>
+            </div>
+          )}
           <h1 className="text-2xl font-bold text-center text-gray-900 dark:text-white mb-2">
-            Attendance Tracker
+            {orgName || "Attendance Tracker"}
           </h1>
           <p className="text-center text-gray-500 dark:text-gray-400 mb-8 text-sm">
             Sign in to your account

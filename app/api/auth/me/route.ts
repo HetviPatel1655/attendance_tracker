@@ -10,7 +10,7 @@ export async function GET() {
 
   const org = await prisma.organization.findUnique({
     where: { id: session.orgId },
-    select: { name: true },
+    select: { name: true, logo: true },
   });
 
   return NextResponse.json({
@@ -20,5 +20,6 @@ export async function GET() {
     role: session.role,
     orgId: session.orgId,
     orgName: org?.name || "",
+    orgLogo: org?.logo || "",
   });
 }

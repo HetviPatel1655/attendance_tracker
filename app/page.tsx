@@ -16,6 +16,8 @@ export default function Dashboard() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [dateStr, setDateStr] = useState("");
   const [role, setRole] = useState<Role | null>(null);
+  const [orgName, setOrgName] = useState("");
+  const [userName, setUserName] = useState("");
 
   useEffect(() => {
     setDateStr(
@@ -31,7 +33,11 @@ export default function Dashboard() {
       .then(setStats);
     fetch("/api/auth/me")
       .then((r) => r.json())
-      .then((data) => setRole(data.role))
+      .then((data) => {
+        setRole(data.role);
+        setOrgName(data.orgName || "");
+        setUserName(data.name || "");
+      })
       .catch(() => {});
   }, []);
 
@@ -45,7 +51,12 @@ export default function Dashboard() {
       <main className="px-4 py-6 max-w-lg mx-auto space-y-6">
         <div>
           <p className="text-sm text-gray-500 dark:text-gray-400">{dateStr}</p>
-          <h2 className="text-2xl font-bold mt-1">Dashboard</h2>
+          <h2 className="text-2xl font-bold mt-1">
+            {userName ? `Welcome, ${userName}` : "Dashboard"}
+          </h2>
+          {orgName && (
+            <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">{orgName}</p>
+          )}
         </div>
 
         {stats ? (
