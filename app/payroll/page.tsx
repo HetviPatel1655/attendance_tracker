@@ -98,17 +98,17 @@ export default function PayrollPage() {
               {entries.map((e) => (
                 <div
                   key={e.workerId}
-                  className="p-4 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 space-y-3"
+                  className="p-4 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 space-y-3 overflow-hidden"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold">{e.workerName}</span>
-                    <span className="text-xs text-gray-400">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold truncate min-w-0">{e.workerName}</span>
+                    <span className="text-xs text-gray-400 whitespace-nowrap shrink-0">
                       {e.presentDays}P + {e.halfDays}H = {e.totalDays}d
                     </span>
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <label className="text-sm text-gray-500 whitespace-nowrap">
+                    <label className="text-sm text-gray-500 whitespace-nowrap shrink-0">
                       Rate/day:
                     </label>
                     <input
@@ -118,7 +118,7 @@ export default function PayrollPage() {
                         updateRate(e.workerId, Number(ev.target.value))
                       }
                       placeholder="0"
-                      className="flex-1 px-3 py-2 border border-gray-200 dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-gray-800 text-right focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="min-w-0 flex-1 px-3 py-2 border border-gray-200 dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-gray-800 text-right focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
 
