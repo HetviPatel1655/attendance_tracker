@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 type Role = "admin" | "manager";
 
 const allLinks = [
-  { href: "/", label: "Home", icon: "🏠", roles: ["admin", "manager"] as Role[] },
+  { href: "/dashboard", label: "Home", icon: "🏠", roles: ["admin", "manager"] as Role[] },
   { href: "/workers", label: "Workers", icon: "👷", roles: ["admin", "manager"] as Role[] },
   { href: "/attendance", label: "Attendance", icon: "📋", roles: ["admin", "manager"] as Role[] },
   { href: "/payroll", label: "Payroll", icon: "💰", roles: ["admin"] as Role[] },
@@ -37,7 +37,7 @@ export default function Nav() {
 
   async function handleLogout() {
     await fetch("/api/auth", { method: "DELETE" });
-    router.push("/login");
+    router.push("/");
     router.refresh();
   }
 
