@@ -45,7 +45,8 @@ export async function GET(request: NextRequest) {
     const records = attendance.filter((a) => a.workerId === w.id);
     const presentDays = records.filter((r) => r.status === "present").length;
     const halfDays = records.filter((r) => r.status === "half-day").length;
-    const totalDays = presentDays + halfDays * 0.5;
+    const overtimeDays = records.filter((r) => r.overtime).length;
+    const totalDays = presentDays + halfDays * 0.5 + overtimeDays;
     const ratePerDay = rateMap[w.id] || 0;
 
     return {
@@ -53,6 +54,7 @@ export async function GET(request: NextRequest) {
       workerName: w.name,
       presentDays,
       halfDays,
+      overtimeDays,
       totalDays,
       ratePerDay,
       totalPay: totalDays * ratePerDay,

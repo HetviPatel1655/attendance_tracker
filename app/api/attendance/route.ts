@@ -25,8 +25,9 @@ export async function POST(request: Request) {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const { date: dateStr, records } = await request.json();
+  const { date: dateStr, records, overtime } = await request.json();
   const date = new Date(dateStr + "T00:00:00.000Z");
+  const otMap = (overtime || {}) as Record<string, boolean>;
 
   const orgWorkerIds = (
     await prisma.worker.findMany({
@@ -45,6 +46,7 @@ export async function POST(request: Request) {
       workerId,
       date,
       status,
+      overtime: !!otMap[workerId],
     }));
 
   if (data.length > 0) {

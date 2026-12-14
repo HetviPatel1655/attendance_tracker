@@ -53,6 +53,7 @@ model Attendance {
   workerId String
   date     DateTime @db.Date
   status   String   @default("present")
+  overtime Boolean  @default(false)
 
   @@unique([workerId, date])
   @@index([date])

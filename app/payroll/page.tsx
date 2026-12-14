@@ -8,6 +8,7 @@ interface PayrollEntry {
   workerName: string;
   presentDays: number;
   halfDays: number;
+  overtimeDays: number;
   totalDays: number;
   ratePerDay: number;
   totalPay: number;
@@ -103,7 +104,7 @@ export default function PayrollPage() {
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-semibold truncate min-w-0">{e.workerName}</span>
                     <span className="text-xs text-gray-400 whitespace-nowrap shrink-0">
-                      {e.presentDays}P + {e.halfDays}H = {e.totalDays}d
+                      {e.presentDays}P + {e.halfDays}H{e.overtimeDays > 0 ? ` + ${e.overtimeDays}OT` : ""} = {e.totalDays}d
                     </span>
                   </div>
 
