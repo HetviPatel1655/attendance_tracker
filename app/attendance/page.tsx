@@ -35,14 +35,13 @@ export default function AttendancePage() {
   async function fetchData() {
     setLoading(true);
     setSaved(false);
-    const [workersRes, attendanceRes] = await Promise.all([
-      fetch("/api/workers"),
-      fetch(`/api/attendance?date=${date}`),
-    ]);
-    const workersData = await workersRes.json();
-    const attendanceData: AttendanceRecord[] = await attendanceRes.json();
+    const res = await fetch(`/api/attendance?date=${date}&includeWorkers=1`);
+    const { workers: workersData, records: attendanceData } = await res.json() as {
+      workers: Worker[];
+      records: AttendanceRecord[];
+    };
 
-    setWorkers(workersData.filter((w: Worker & { active: boolean }) => w.active));
+    setWorkers(workersData);
 
     const statusMap: Record<string, string> = {};
     const otMap: Record<string, boolean> = {};

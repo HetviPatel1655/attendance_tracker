@@ -12,6 +12,21 @@ export async function GET(request: NextRequest) {
   }
 
   const date = new Date(dateStr + "T00:00:00.000Z");
+  const includeWorkers = request.nextUrl.searchParams.get("includeWorkers") === "1";
+
+  if (includeWorkers) {
+    const [workers, records] = await Promise.all([
+      prisma.worker.findMany({
+        where: { orgId: session.orgId, active: true },
+        orderBy: { createdAt: "asc" },
+      }),
+      prisma.attendance.findMany({
+        where: { date, worker: { orgId: session.orgId } },
+      }),
+    ]);
+    return NextResponse.json({ workers, records });
+  }
+
   const records = await prisma.attendance.findMany({
     where: {
       date,

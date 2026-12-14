@@ -10,23 +10,27 @@ export async function GET() {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    const orgWorkerIds = (
-      await prisma.worker.findMany({
-        where: { orgId: session.orgId, active: true },
-        select: { id: true },
-      })
-    ).map((w) => w.id);
+    const [workers, todayAttendance] = await Promise.all([
+      prisma.worker.count({ where: { orgId: session.orgId, active: true } }),
+      prisma.attendance.groupBy({
+        by: ["status"],
+        where: {
+          date: today,
+          worker: { orgId: session.orgId, active: true },
+        },
+        _count: true,
+      }),
+    ]);
 
-    const totalWorkers = orgWorkerIds.length;
+    const statusCounts = Object.fromEntries(
+      todayAttendance.map((g) => [g.status, g._count])
+    );
 
-    const todayPresent = await prisma.attendance.count({
-      where: { date: today, status: "present", workerId: { in: orgWorkerIds } },
+    return NextResponse.json({
+      totalWorkers: workers,
+      todayPresent: statusCounts["present"] || 0,
+      todayHalfDay: statusCounts["half-day"] || 0,
     });
-    const todayHalfDay = await prisma.attendance.count({
-      where: { date: today, status: "half-day", workerId: { in: orgWorkerIds } },
-    });
-
-    return NextResponse.json({ totalWorkers, todayPresent, todayHalfDay });
   } catch (error) {
     console.error("GET /api/dashboard error:", error);
     return NextResponse.json({ error: String(error) }, { status: 500 });

@@ -57,6 +57,7 @@ model Attendance {
 
   @@unique([workerId, date])
   @@index([date])
+  @@index([workerId])
 }
 
 model Payroll {
@@ -70,4 +71,6 @@ model Payroll {
   totalPay   Float
 
   @@unique([workerId, month, year])
+  @@index([workerId])
+  @@index([month, year])
 }
