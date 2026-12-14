@@ -39,11 +39,11 @@ export default function LoginPage() {
         <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-lg p-8">
           <div className="flex justify-center mb-4">
             <div className="w-14 h-14 rounded-xl bg-blue-600 flex items-center justify-center text-white font-bold text-2xl">
-              A
+              H
             </div>
           </div>
           <h1 className="text-2xl font-bold text-center text-gray-900 dark:text-white mb-2">
-            AttendTrack
+            HajariPatrak
           </h1>
           <p className="text-center text-gray-500 dark:text-gray-400 mb-8 text-sm">
             Sign in to your account

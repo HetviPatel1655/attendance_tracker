@@ -39,7 +39,7 @@ export default function SetupPage() {
       <div className="w-full max-w-md">
         <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-lg p-8">
           <h1 className="text-2xl font-bold text-center text-gray-900 dark:text-white mb-2">
-            Welcome to Attendance Tracker
+            Welcome to HajariPatrak
           </h1>
           <p className="text-center text-gray-500 dark:text-gray-400 mb-8 text-sm">
             Set up your organization and admin account

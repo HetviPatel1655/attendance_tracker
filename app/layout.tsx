@@ -3,13 +3,13 @@ import "./globals.css";
 import ServiceWorkerRegister from "./sw-register";
 
 export const metadata: Metadata = {
-  title: "Attendance Tracker",
-  description: "Factory worker attendance and payroll tracker",
+  title: "HajariPatrak",
+  description: "Worker attendance and payroll management platform",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Attendance",
+    title: "HajariPatrak",
   },
 };
 

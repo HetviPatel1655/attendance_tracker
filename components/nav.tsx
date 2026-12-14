@@ -59,7 +59,7 @@ export default function Nav() {
             </div>
           )}
           <h1 className="font-bold text-lg text-gray-900 dark:text-white">
-            {orgName || "Attendance Tracker"}
+            {orgName || "HajariPatrak"}
           </h1>
           {role && (
             <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${

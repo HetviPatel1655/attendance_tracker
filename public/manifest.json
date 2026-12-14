@@ -1,7 +1,7 @@
 {
-  "name": "Attendance Tracker",
-  "short_name": "Attendance",
-  "description": "Factory worker attendance and payroll tracker",
+  "name": "HajariPatrak",
+  "short_name": "HajariPatrak",
+  "description": "Worker attendance and payroll management platform",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f9fafb",

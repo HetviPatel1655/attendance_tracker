@@ -8,9 +8,9 @@ export default function HomePage() {
         <div className="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center text-white font-bold text-lg">
-              A
+              H
             </div>
-            <span className="font-bold text-xl text-gray-900 dark:text-white">AttendTrack</span>
+            <span className="font-bold text-xl text-gray-900 dark:text-white">HajariPatrak</span>
           </div>
           <div className="flex items-center gap-3">
             <Link
@@ -143,12 +143,12 @@ export default function HomePage() {
         <div className="max-w-5xl mx-auto px-4 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 rounded-md bg-blue-600 flex items-center justify-center text-white font-bold text-sm">
-              A
+              H
             </div>
-            <span className="font-semibold text-gray-900 dark:text-white">AttendTrack</span>
+            <span className="font-semibold text-gray-900 dark:text-white">HajariPatrak</span>
           </div>
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            &copy; 2025 AttendTrack. All rights reserved.
+            &copy; 2026 HajariPatrak. All rights reserved.
           </p>
         </div>
       </footer>
