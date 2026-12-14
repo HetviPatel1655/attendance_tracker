@@ -21,8 +21,10 @@ export default function Nav() {
   const [role, setRole] = useState<Role | null>(null);
   const [orgName, setOrgName] = useState("");
   const [orgLogo, setOrgLogo] = useState("");
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    setLoading(true);
     fetch("/api/auth/me")
       .then((r) => r.json())
       .then((data) => {
@@ -30,13 +32,17 @@ export default function Nav() {
         setOrgName(data.orgName || "");
         setOrgLogo(data.orgLogo || "");
       })
-      .catch(() => {});
-  }, []);
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [pathname]);
 
-  const links = allLinks.filter((l) => !role || l.roles.includes(role));
+  const links = role ? allLinks.filter((l) => l.roles.includes(role)) : [];
 
   async function handleLogout() {
     await fetch("/api/auth", { method: "DELETE" });
+    setRole(null);
+    setOrgName("");
+    setOrgLogo("");
     router.push("/");
     router.refresh();
   }
@@ -75,23 +81,27 @@ export default function Nav() {
 
       <nav className="fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 z-50">
         <div className="flex justify-around py-2">
-          {links.map((link) => {
-            const active = pathname === link.href;
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`flex flex-col items-center gap-0.5 px-3 py-1 text-xs transition-colors ${
-                  active
-                    ? "text-blue-600"
-                    : "text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
-                }`}
-              >
-                <span className="text-xl">{link.icon}</span>
-                <span className="font-medium">{link.label}</span>
-              </Link>
-            );
-          })}
+          {loading ? (
+            <div className="py-1 text-xs text-gray-400">Loading...</div>
+          ) : (
+            links.map((link) => {
+              const active = pathname === link.href;
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={`flex flex-col items-center gap-0.5 px-3 py-1 text-xs transition-colors ${
+                    active
+                      ? "text-blue-600"
+                      : "text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                  }`}
+                >
+                  <span className="text-xl">{link.icon}</span>
+                  <span className="font-medium">{link.label}</span>
+                </Link>
+              );
+            })
+          )}
         </div>
       </nav>
     </>
