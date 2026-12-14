@@ -56,100 +56,97 @@ export default function SignupPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-950 px-4">
       <div className="w-full max-w-md">
-        <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-lg p-8">
-          <div className="flex justify-center mb-4">
-            <div className="w-16 h-16 rounded-xl bg-blue-100 dark:bg-blue-900 flex items-center justify-center text-blue-600 font-bold text-2xl">
-              {orgName ? orgName.charAt(0).toUpperCase() : "A"}
+        <div className="text-center mb-8">
+          <Link href="/" className="inline-flex items-center gap-2 mb-6">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-teal-500 to-teal-600 flex items-center justify-center shadow-sm">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
             </div>
-          </div>
-          <h1 className="text-2xl font-bold text-center text-gray-900 dark:text-white mb-2">
-            Create your account
+            <span className="font-semibold text-lg text-gray-900 dark:text-white">HajariPatrak</span>
+          </Link>
+          <h1 className="text-xl font-bold text-gray-900 dark:text-white">
+            {step === 1 ? "Create your account" : orgName}
           </h1>
-          <p className="text-center text-gray-500 dark:text-gray-400 mb-2 text-sm">
-            {step === 1
-              ? "Start by naming your organization"
-              : "Set up your admin account"}
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+            {step === 1 ? "Start with your organization name" : "Now set up your admin account"}
           </p>
+        </div>
 
-          {/* Step indicator */}
-          <div className="flex items-center justify-center gap-2 mb-8">
-            <div className={`h-1.5 w-12 rounded-full ${step >= 1 ? "bg-blue-600" : "bg-gray-200 dark:bg-gray-700"}`} />
-            <div className={`h-1.5 w-12 rounded-full ${step >= 2 ? "bg-blue-600" : "bg-gray-200 dark:bg-gray-700"}`} />
-          </div>
+        <div className="flex items-center justify-center gap-2 mb-6">
+          <div className={`h-1 w-16 rounded-full transition-colors ${step >= 1 ? "bg-teal-500" : "bg-gray-200 dark:bg-gray-700"}`} />
+          <div className={`h-1 w-16 rounded-full transition-colors ${step >= 2 ? "bg-teal-500" : "bg-gray-200 dark:bg-gray-700"}`} />
+        </div>
 
+        <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm p-6">
           <form onSubmit={handleSubmit} className="space-y-4">
             {step === 1 ? (
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1.5">
                   Organization Name
                 </label>
                 <input
                   type="text"
                   value={orgName}
                   onChange={(e) => setOrgName(e.target.value)}
-                  placeholder="e.g. ABC Factory, XYZ Construction"
-                  className="w-full px-4 py-3 border border-gray-200 dark:border-gray-700 rounded-xl bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder="e.g. Patel Construction, Sharma Textiles"
+                  className="w-full px-3.5 py-2.5 text-sm border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500 transition-all"
                   autoFocus
                   required
                 />
-                <p className="text-xs text-gray-400 mt-2">
-                  This is how your organization will appear across the platform
+                <p className="text-[11px] text-gray-400 mt-2">
+                  This will be shown across your workspace
                 </p>
               </div>
             ) : (
               <>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    Your Name
-                  </label>
+                  <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1.5">Your Name</label>
                   <input
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Full name"
-                    className="w-full px-4 py-3 border border-gray-200 dark:border-gray-700 rounded-xl bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3.5 py-2.5 text-sm border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500 transition-all"
                     autoFocus
                     required
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    Email
-                  </label>
+                  <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1.5">Email</label>
                   <input
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="w-full px-4 py-3 border border-gray-200 dark:border-gray-700 rounded-xl bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3.5 py-2.5 text-sm border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500 transition-all"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    Password
-                  </label>
+                  <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1.5">Password</label>
                   <input
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Min 6 characters"
                     minLength={6}
-                    className="w-full px-4 py-3 border border-gray-200 dark:border-gray-700 rounded-xl bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3.5 py-2.5 text-sm border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500 transition-all"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    Confirm Password
-                  </label>
+                  <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1.5">Confirm Password</label>
                   <input
                     type="password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Re-enter password"
                     minLength={6}
-                    className="w-full px-4 py-3 border border-gray-200 dark:border-gray-700 rounded-xl bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3.5 py-2.5 text-sm border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500 transition-all"
                     required
                   />
                 </div>
@@ -157,15 +154,15 @@ export default function SignupPage() {
             )}
 
             {error && (
-              <p className="text-red-500 text-sm text-center">{error}</p>
+              <p className="text-red-500 text-xs text-center py-1">{error}</p>
             )}
 
-            <div className="flex gap-3">
+            <div className="flex gap-3 pt-1">
               {step === 2 && (
                 <button
                   type="button"
                   onClick={() => { setStep(1); setError(""); }}
-                  className="px-6 py-3 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 font-medium rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+                  className="px-5 py-2.5 text-sm border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 font-medium rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-all"
                 >
                   Back
                 </button>
@@ -173,20 +170,20 @@ export default function SignupPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="flex-1 py-3 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-medium rounded-xl transition-colors"
+                className="flex-1 py-2.5 bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-all shadow-sm"
               >
-                {loading ? "Creating account..." : step === 1 ? "Continue" : "Create Account"}
+                {loading ? "Creating..." : step === 1 ? "Continue" : "Create account"}
               </button>
             </div>
           </form>
-
-          <p className="text-center text-sm text-gray-500 dark:text-gray-400 mt-6">
-            Already have an account?{" "}
-            <Link href="/login" className="text-blue-600 hover:text-blue-700 font-medium">
-              Sign in
-            </Link>
-          </p>
         </div>
+
+        <p className="text-center text-xs text-gray-500 dark:text-gray-400 mt-5">
+          Already have an account?{" "}
+          <Link href="/login" className="text-teal-600 hover:text-teal-700 font-medium">
+            Sign in
+          </Link>
+        </p>
       </div>
     </div>
   );
