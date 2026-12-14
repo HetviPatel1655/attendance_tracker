@@ -10,7 +10,7 @@ export async function GET() {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    const [workers, todayAttendance] = await Promise.all([
+    const [workers, todayAttendance, org] = await Promise.all([
       prisma.worker.count({ where: { orgId: session.orgId, active: true } }),
       prisma.attendance.groupBy({
         by: ["status"],
@@ -19,6 +19,10 @@ export async function GET() {
           worker: { orgId: session.orgId, active: true },
         },
         _count: true,
+      }),
+      prisma.organization.findUnique({
+        where: { id: session.orgId },
+        select: { name: true, logo: true },
       }),
     ]);
 
@@ -30,6 +34,12 @@ export async function GET() {
       totalWorkers: workers,
       todayPresent: statusCounts["present"] || 0,
       todayHalfDay: statusCounts["half-day"] || 0,
+      user: {
+        name: session.name,
+        role: session.role,
+        orgName: org?.name || "",
+        orgLogo: org?.logo || "",
+      },
     });
   } catch (error) {
     console.error("GET /api/dashboard error:", error);

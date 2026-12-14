@@ -47,6 +47,8 @@ export async function POST(request: NextRequest) {
     name: user.name,
     role: "admin",
     orgId: org.id,
+    orgName: org.name,
+    orgLogo: "",
   });
 
   return NextResponse.json({ success: true });

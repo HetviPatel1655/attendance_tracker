@@ -30,13 +30,13 @@ export default function Dashboard() {
     );
     fetch("/api/dashboard")
       .then((r) => r.json())
-      .then(setStats);
-    fetch("/api/auth/me")
-      .then((r) => r.json())
       .then((data) => {
-        setRole(data.role);
-        setOrgName(data.orgName || "");
-        setUserName(data.name || "");
+        setStats(data);
+        if (data.user) {
+          setRole(data.user.role);
+          setOrgName(data.user.orgName || "");
+          setUserName(data.user.name || "");
+        }
       })
       .catch(() => {});
   }, []);

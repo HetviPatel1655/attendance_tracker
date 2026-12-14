@@ -10,6 +10,8 @@ export interface Session {
   name: string;
   role: Role;
   orgId: string;
+  orgName?: string;
+  orgLogo?: string;
 }
 
 const SESSION_COOKIE = "attendance_session";

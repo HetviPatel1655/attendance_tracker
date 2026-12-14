@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { getSession } from "@/lib/auth";
+import { getSession, createSession } from "@/lib/auth";
 
 export async function GET() {
   const session = await getSession();
@@ -44,6 +44,12 @@ export async function PATCH(request: NextRequest) {
     where: { id: session.orgId },
     data: updateData,
     select: { id: true, name: true, logo: true, address: true, phone: true, email: true },
+  });
+
+  await createSession({
+    ...session,
+    orgName: org.name,
+    orgLogo: org.logo,
   });
 
   return NextResponse.json(org);

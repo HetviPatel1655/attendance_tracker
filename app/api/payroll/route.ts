@@ -25,16 +25,17 @@ export async function GET(request: NextRequest) {
 
   const workerIds = workers.map((w) => w.id);
 
-  const attendance = await prisma.attendance.findMany({
-    where: {
-      date: { gte: startDate, lte: endDate },
-      workerId: { in: workerIds },
-    },
-  });
-
-  const existingPayroll = await prisma.payroll.findMany({
-    where: { month, year, workerId: { in: workerIds } },
-  });
+  const [attendance, existingPayroll] = await Promise.all([
+    prisma.attendance.findMany({
+      where: {
+        date: { gte: startDate, lte: endDate },
+        workerId: { in: workerIds },
+      },
+    }),
+    prisma.payroll.findMany({
+      where: { month, year, workerId: { in: workerIds } },
+    }),
+  ]);
 
   const rateMap: Record<string, number> = {};
   existingPayroll.forEach((p) => {
@@ -70,39 +71,37 @@ export async function POST(request: Request) {
 
   const { month, year, entries } = await request.json();
 
-  const orgWorkerIds = (
-    await prisma.worker.findMany({
+  const orgWorkerIds = new Set(
+    (await prisma.worker.findMany({
       where: { orgId: session.orgId },
       select: { id: true },
-    })
-  ).map((w) => w.id);
+    })).map((w) => w.id)
+  );
 
-  for (const entry of entries) {
-    if (!orgWorkerIds.includes(entry.workerId)) continue;
-
-    await prisma.payroll.upsert({
-      where: {
-        workerId_month_year: {
+  const upserts = entries
+    .filter((entry: { workerId: string }) => orgWorkerIds.has(entry.workerId))
+    .map((entry: { workerId: string; ratePerDay: number; totalDays: number; totalPay: number }) =>
+      prisma.payroll.upsert({
+        where: {
+          workerId_month_year: { workerId: entry.workerId, month, year },
+        },
+        update: {
+          ratePerDay: entry.ratePerDay,
+          totalDays: entry.totalDays,
+          totalPay: entry.totalPay,
+        },
+        create: {
           workerId: entry.workerId,
           month,
           year,
+          ratePerDay: entry.ratePerDay,
+          totalDays: entry.totalDays,
+          totalPay: entry.totalPay,
         },
-      },
-      update: {
-        ratePerDay: entry.ratePerDay,
-        totalDays: entry.totalDays,
-        totalPay: entry.totalPay,
-      },
-      create: {
-        workerId: entry.workerId,
-        month,
-        year,
-        ratePerDay: entry.ratePerDay,
-        totalDays: entry.totalDays,
-        totalPay: entry.totalPay,
-      },
-    });
-  }
+      })
+    );
+
+  await prisma.$transaction(upserts);
 
   return NextResponse.json({ success: true });
 }
