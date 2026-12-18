@@ -33,7 +33,6 @@ export async function POST(request: NextRequest) {
       role: user.role as Role,
       orgId: user.orgId,
       orgName: user.org.name,
-      orgLogo: user.org.logo,
     });
 
     return NextResponse.json({
