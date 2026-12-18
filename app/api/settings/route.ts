@@ -49,7 +49,6 @@ export async function PATCH(request: NextRequest) {
   await createSession({
     ...session,
     orgName: org.name,
-    orgLogo: org.logo,
   });
 
   return NextResponse.json(org);
