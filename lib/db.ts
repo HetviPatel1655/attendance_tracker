@@ -1,24 +1,13 @@
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
+import pg from "pg";
 
 const globalForPrisma = globalThis as unknown as { prisma: PrismaClient };
 
-function fixSslParams(url: string): string {
-  if (!url) return url;
-  try {
-    const u = new URL(url);
-    u.searchParams.set("sslmode", "require");
-    u.searchParams.set("uselibpqcompat", "true");
-    return u.toString();
-  } catch {
-    return url;
-  }
-}
-
 function createPrismaClient() {
-  const raw = process.env.POSTGRES_PRISMA_URL || process.env.DATABASE_URL_POOLED || process.env.POSTGRES_URL || process.env.DATABASE_URL || "";
-  const connectionString = fixSslParams(raw);
-  const adapter = new PrismaPg(connectionString);
+  const connectionString = process.env.POSTGRES_PRISMA_URL || process.env.DATABASE_URL_POOLED || process.env.POSTGRES_URL || process.env.DATABASE_URL || "";
+  const pool = new pg.Pool({ connectionString, ssl: { rejectUnauthorized: false } });
+  const adapter = new PrismaPg(pool);
   return new PrismaClient({ adapter });
 }
 
